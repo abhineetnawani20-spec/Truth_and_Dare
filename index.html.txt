@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truth or Dare</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:'Poppins',sans-serif;
+  color:#fff;
+  background:radial-gradient(circle at top,#35205c,#100d20 55%);
+}
+header{text-align:center;padding:28px 12px 14px}
+h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:clamp(27px,7vw,45px);
+  margin:0;
+  color:#d7a5ff;
+  text-shadow:0 0 22px #9b4dff;
+}
+header p{color:#c5b7d9;font-size:13px}
+main{max-width:650px;margin:auto;padding:12px}
+.panel{
+  background:rgba(30,23,48,.94);
+  border:1px solid #493268;
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 10px 28px #0003;
+}
+h2{font-size:17px;margin:0 0 13px}
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+button,input{font:inherit}
+button{
+  border:0;cursor:pointer;
+  transition:.2s;
+}
+button:active{transform:scale(.97)}
+.category{
+  padding:12px 5px;border-radius:12px;
+  background:#29203d;color:#ddd;
+  border:1px solid #49345f;
+}
+.category.active{
+  background:linear-gradient(135deg,#9d4edd,#6336c7);
+  border-color:#d4a1ff;color:white;
+  box-shadow:0 0 15px #8d44d755;
+}
+.addrow{display:flex;gap:8px}
+input{
+  width:100%;min-width:0;
+  padding:12px;border-radius:10px;
+  color:#fff;background:#100d20;
+  border:1px solid #514069;outline:none;
+}
+input:focus{border-color:#b16aff}
+.primary{
+  color:white;font-weight:700;
+  border-radius:11px;padding:12px 17px;
+  background:linear-gradient(135deg,#a64dff,#6435d6);
+  white-space:nowrap;
+}
+.players{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.chip{
+  padding:7px 10px;border-radius:20px;
+  background:#332346;border:1px solid #614184;
+  font-size:13px;
+}
+.chip button{background:none;color:#ff9aa8;margin-left:5px}
+.muted{font-size:12px;color:#b9a9cd}
+.center{text-align:center}
+.bottle-area{
+  display:flex;justify-content:center;align-items:center;
+  padding:20px 0 12px;
+}
+.bottle{
+  font-size:100px;
+  display:inline-block;
+  filter:drop-shadow(0 0 18px #a44dff66);
+  transform:rotate(-35deg);
+}
+.spin{animation:spin 1.5s cubic-bezier(.15,.7,.2,1) forwards}
+@keyframes spin{
+  from{transform:rotate(-35deg)}
+  to{transform:rotate(1400deg)}
+}
+.selected{
+  color:#e2bdff;font-size:20px;
+  font-weight:700;min-height:30px;
+}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.truth{background:linear-gradient(135deg,#18a7a0,#147baf)}
+.dare{background:linear-gradient(135deg,#f04476,#a51ec5)}
+.action{
+  color:#fff;border-radius:13px;padding:16px 8px;
+  font-size:17px;font-weight:700;
+}
+.question{
+  margin-top:16px;padding:18px 14px;
+  border-radius:14px;background:#110d20;
+  border:1px solid #563b76;min-height:80px;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:17px;line-height:1.6;
+}
+.smallbtn{
+  margin-top:12px;padding:10px 14px;border-radius:10px;
+  background:#342345;color:#e7d5ff;
+}
+select{
+  width:100%;padding:12px;border-radius:10px;
+  color:white;background:#100d20;border:1px solid #514069;
+}
+footer{text-align:center;padding:8px 10px 25px;color:#867797;font-size:11px}
+@media(max-width:390px){
+  .categories{grid-template-columns:repeat(2,1fr)}
+  .panel{padding:14px}
+  .bottle{font-size:82px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>TRUTH OR DARE</h1>
+  <p>Spin the bottle • Reveal the truth • Take the dare</p>
+</header>
+
+<main>
+  <!-- CATEGORY FIRST -->
+  <section class="panel">
+    <h2>🎯 Choose a Category</h2>
+    <div class="categories">
+      <button class="category active" onclick="setCategory('Friends',this)">👯 Friends</button>
+      <button class="category" onclick="setCategory('Couples',this)">❤️ Couples</button>
+      <button class="category" onclick="setCategory('Crush',this)">💘 Crush</button>
+      <button class="category" onclick="setCategory('Kids',this)">🧸 Kids</button>
+      <button class="category" onclick="setCategory('Girls',this)">👑 Girls</button>
+      <button class="category" onclick="setCategory('Boys',this)">🔥 Boys</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>👥 Add Players</h2>
+    <div class="addrow">
+      <input id="playerInput" placeholder="Enter player name..." maxlength="24">
+      <button class="primary" onclick="addPlayer()">+ Add</button>
+    </div>
+    <div class="players" id="players"></div>
+    <p class="muted" id="playerCount">0 players added</p>
+  </section>
+
+  <section class="panel center">
+    <h2>🍾 Spin the Bottle</h2>
+    <div class="bottle-area">
+      <div class="bottle" id="bottle">🍾</div>
+    </div>
+    <div class="selected" id="selected">Who's next?</div>
+    <p class="muted">Add at least 2 players to spin the bottle.</p>
+    <button class="primary" id="spinBtn" onclick="spinBottle()">SPIN BOTTLE</button>
+
+    <div class="actions">
+      <button class="action truth" onclick="showQuestion('Truth')">💬 TRUTH</button>
+      <button class="action dare" onclick="showQuestion('Dare')">⚡ DARE</button>
+    </div>
+
+    <div class="question" id="question">Choose Truth or Dare to begin!</div>
+    <button class="smallbtn" onclick="showQuestion(lastType || 'Truth')">🔄 Next Question</button>
+  </section>
+
+  <section class="panel">
+    <h2>⚙️ Game Settings</h2>
+    <label class="muted" for="level">Question Level</label>
+    <select id="level">
+      <option value="Soft">😊 Soft & Fun</option>
+      <option value="Flirty">😉 Flirty</option>
+      <option value="Bold">🔥 Bold</option>
+      <option value="Extreme">💥 Extreme (fun challenges)</option>
+    </select>
+    <p class="muted">Play respectfully. Anyone can skip a question or dare.</p>
+    <button class="smallbtn" onclick="resetGame()">↻ Reset Game</button>
+  </section>
+</main>
+
+<footer>Made for fun • Respect everyone's boundaries</footer>
+
+<script>
+let players = [];
+let category = 'Friends';
+let currentPlayer = '';
+let lastType = '';
+
+const prompts = {
+Friends:{
+Truth:[
+"What is your funniest embarrassing moment?",
+"Who in this group makes you laugh the most?",
+"What is one secret talent you have?",
+"What was your first impression of the person on your left?",
+"What is the silliest thing you have ever done?",
+"Have you ever blamed someone else for your mistake?",
+"What is your most-used app?",
+"Who here would survive longest on a deserted island?"
+],
+Dare:[
+"Do your funniest dance for 15 seconds.",
+"Speak in a robot voice for one round.",
+"Make everyone laugh in 20 seconds.",
+"Sing the chorus of your favourite song.",
+"Do 10 jumping jacks.",
+"Make a funny face and hold it for 10 seconds.",
+"Act like a movie star for one minute.",
+"Say the alphabet backwards as far as you can."
+]},
+Couples:{
+Truth:[
+"What was your first impression of your partner?",
+"What little thing makes you feel loved?",
+"What is your favourite memory together?",
+"What is one thing you appreciate about your partner?",
+"What would your perfect date look like?",
+"Who said 'I love you' first, if applicable?",
+"What song reminds you of your relationship?",
+"What is one fun thing you want to try together?"
+],
+Dare:[
+"Give your partner a sincere compliment.",
+"Hold hands for the next round, if both agree.",
+"Recreate your first meeting.",
+"Do a 15-second silly couple dance.",
+"Describe your partner using three kind words.",
+"Make up a cute nickname for each other.",
+"Sing a line from a song that reminds you of them.",
+"Share a happy memory together."
+]},
+Crush:{
+Truth:[
+"What is the first thing you notice about someone?",
+"What is your idea of a perfect date?",
+"What makes someone instantly attractive to you?",
+"Have you ever had a secret crush?",
+"What is your biggest green flag?",
+"What song would you dedicate to a crush?",
+"Do you prefer texting or talking in person?",
+"What is the sweetest thing someone could do for you?"
+],
+Dare:[
+"Give someone a genuine, respectful compliment.",
+"Describe your ideal date in 20 seconds.",
+"Hum a romantic song for 10 seconds.",
+"Say three things you find charming in a person.",
+"Do your best movie-style introduction.",
+"Share your favourite love-song title.",
+"Make up a funny pickup line.",
+"Give yourself a confidence-boosting introduction."
+]},
+Kids:{
+Truth:[
+"What is your favourite cartoon?",
+"What is the funniest thing that happened at school?",
+"If you could have any superpower, what would it be?",
+"What is your favourite food?",
+"What animal would you love to have as a pet?",
+"What makes you laugh the most?",
+"What is your dream adventure?",
+"What is something you are really good at?"
+],
+Dare:[
+"Hop like a bunny five times.",
+"Make your funniest animal sound.",
+"Do a silly dance for 10 seconds.",
+"Name five colours in 10 seconds.",
+"Walk like a penguin across the room.",
+"Sing your favourite nursery rhyme.",
+"Make a funny face.",
+"Act like a superhero saving the day."
+]},
+Girls:{
+Truth:[
+"What is your favourite way to spend a day off?",
+"What is your biggest hidden talent?",
+"What is one thing that always boosts your confidence?",
+"What is your dream holiday destination?",
+"What fashion trend do you secretly love?",
+"What is your funniest memory with friends?",
+"What skill would you love to learn?",
+"What is one thing you are proud of?"
+],
+Dare:[
+"Do a mini runway walk.",
+"Give everyone a cheerful compliment.",
+"Show your best dance move.",
+"Talk like a news reporter for 20 seconds.",
+"Make up a slogan for yourself.",
+"Draw a heart in the air with your finger.",
+"Strike three dramatic poses.",
+"Sing a line from your favourite song."
+]},
+Boys:{
+Truth:[
+"What is your most memorable adventure?",
+"What is a skill you wish you had?",
+"What is your funniest school memory?",
+"What is your dream car or bike?",
+"What is the most spontaneous thing you have done?",
+"What is your favourite sport?",
+"What makes you laugh uncontrollably?",
+"What is one goal you want to achieve?"
+],
+Dare:[
+"Do your best sports commentary for 20 seconds.",
+"Act like a famous movie hero.",
+"Do five squats, if comfortable.",
+"Make up a team celebration dance.",
+"Speak like a game-show host for one round.",
+"Do your best impression of a cartoon character.",
+"Walk in slow motion like an action hero.",
+"Name five movies in 10 seconds."
+]}
+};
+
+function setCategory(value,button){
+  category = value;
+  document.querySelectorAll('.category').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('question').textContent =
+    'Category: '+value+'. Choose Truth or Dare!';
+}
+
+function addPlayer(){
+  const input = document.getElementById('playerInput');
+  const name = input.value.trim();
+  if(!name) return;
+  if(players.some(p=>p.toLowerCase()===name.toLowerCase())){
+    alert('This player has already been added!');
+    return;
+  }
+  players.push(name);
+  input.value='';
+  renderPlayers();
+  if(!currentPlayer) pickRandomPlayer();
+}
+
+document.getElementById('playerInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter') addPlayer();
+});
+
+function renderPlayers(){
+  const box=document.getElementById('players');
+  box.innerHTML='';
+  players.forEach((name,index)=>{
+    const chip=document.createElement('span');
+    chip.className='chip';
+    chip.appendChild(document.createTextNode(name+' '));
+    const remove=document.createElement('button');
+    remove.textContent='×';
+    remove.setAttribute('aria-label','Remove '+name);
+    remove.onclick=()=>removePlayer(index);
+    chip.appendChild(remove);
+    box.appendChild(chip);
+  });
+  document.getElementById('playerCount').textContent=
+    players.length+' player'+(players.length===1?'':'s')+' added';
+}
+
+function removePlayer(index){
+  const removed=players[index];
+  players.splice(index,1);
+  if(currentPlayer===removed) currentPlayer='';
+  renderPlayers();
+  document.getElementById('selected').textContent=currentPlayer||"Who's next?";
+}
+
+function pickRandomPlayer(){
+  if(players.length===0){
+    currentPlayer='';
+    document.getElementById('selected').textContent='Add players first!';
+    return;
+  }
+  currentPlayer=players[Math.floor(Math.random()*players.length)];
+  document.getElementById('selected').textContent='🎯 '+currentPlayer;
+}
+
+function spinBottle(){
+  if(players.length<2){
+    alert('Add at least 2 players to spin the bottle!');
+    return;
+  }
+  const bottle=document.getElementById('bottle');
+  const btn=document.getElementById('spinBtn');
+  bottle.classList.remove('spin');
+  void bottle.offsetWidth;
+  bottle.classList.add('spin');
+  btn.disabled=true;
+  btn.textContent='SPINNING...';
+  document.getElementById('question').textContent='The bottle is spinning...';
+  setTimeout(()=>{
+    let choices=players.filter(p=>p!==currentPlayer);
+    if(choices.length===0) choices=players;
+    currentPlayer=choices[Math.floor(Math.random()*choices.length)];
+    document.getElementById('selected').textContent='🎯 '+currentPlayer;
+    document.getElementById('question').textContent=
+      currentPlayer+' is chosen! Truth or Dare?';
+    bottle.classList.remove('spin');
+    btn.disabled=false;
+    btn.textContent='SPIN AGAIN';
+  },1500);
+}
+
+function showQuestion(type){
+  if(players.length===0){
+    alert('Please add at least one player first!');
+    return;
+  }
+  if(!currentPlayer) pickRandomPlayer();
+  lastType=type;
+  const level=document.getElementById('level').value;
+  const list=prompts[category][type];
+  const prompt=list[Math.floor(Math.random()*list.length)];
+  document.getElementById('question').textContent=
+    currentPlayer+' — '+type+': '+prompt;
+}
+
+function resetGame(){
+  if(!confirm('Reset players and game?')) return;
+  players=[];
+  currentPlayer='';
+  lastType='';
+  renderPlayers();
+  document.getElementById('selected').textContent="Who's next?";
+  document.getElementById('question').textContent='Choose Truth or Dare to begin!';
+  document.getElementById('bottle').classList.remove('spin');
+}
+</script>
+</body>
+</html>
